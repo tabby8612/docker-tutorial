@@ -1,0 +1,59 @@
+
+
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo
+    volumes:
+      - data:/data/db
+    # env_file:
+    #   - ./env/mongo.env
+    environment:
+      # - name=value
+      MONGO_INITDB_ROOT_USERNAME: max
+      MONGO_INITDB_ROOT_PASSWORD: secret
+  
+  backend:
+    build: ./backend
+
+    environment:
+      MONGODB_USERNAME: max
+      MONGODB_PASSWORD: secret
+
+    volumes:
+      - logs:/app/logs
+      - ./backend:/app
+      - /app/node_modules
+
+    ports:
+      - '80:80'
+
+    depends_on:
+      - mongodb
+
+
+  frontend:
+    build: ./frontend
+
+    volumes:
+      - ./frontend/src:/app/src
+
+    stdin_open: true
+
+    tty: true
+
+    ports:
+      - '3000:3000'
+
+    environment:
+      - WATCHPACK_POLLING=true
+
+    depends_on:
+      - backend
+
+    
+
+volumes:
+  data:
+  logs:
